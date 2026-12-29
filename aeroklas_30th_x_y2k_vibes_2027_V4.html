@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AEROKLAS 30th x Y2K VIBES - ระบบลงทะเบียนงานเลี้ยงปีใหม่ 2027</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- SheetJS for Excel Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background: linear-gradient(135deg, #fdf2f8 0%, #f0f9ff 50%, #f8fafc 100%);
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+        .y2k-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 10px 30px -10px rgba(236, 72, 153, 0.12), 0 4px 12px -4px rgba(14, 165, 233, 0.1);
+        }
+        .y2k-btn-primary {
+            background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 50%, #0ea5e9 100%);
+            color: white;
+            transition: all 0.2s ease;
+        }
+        .y2k-btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px -4px rgba(236, 72, 153, 0.4);
+        }
+        .y2k-btn-primary:active {
+            transform: scale(0.98);
+        }
+        .tab-btn.active {
+            border-color: #ec4899;
+            color: #db2777;
+            background: rgba(253, 242, 248, 0.9);
+        }
+        /* Mobile App Shell Enhancements */
+        .app-bottom-nav {
+            padding-bottom: env(safe-area-inset-bottom, 0.5rem);
+            box-shadow: 0 -8px 25px rgba(15, 23, 42, 0.08);
+        }
+        .app-nav-item.active {
+            color: #ec4899;
+        }
+        .app-nav-item.active .app-nav-icon-wrap {
+            background: linear-gradient(135deg, #fce7f3 0%, #e0f2fe 100%);
+            transform: translateY(-2px);
+        }
+        /* Print Styles for A4 QR Poster & 80mm Coupon Slips */
+        @media print {
+            body {
+                background: white !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-poster-mode .qr-poster-area {
+                display: flex !important;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                width: 100%;
+                min-height: 95vh;
+                page-break-after: always;
+            }
+            .print-coupon-mode .slip-coupon-area {
+                display: flex !important;
+                flex-direction: column;
+                align-items: center;
+                gap: 12px;
+                width: 100%;
+            }
+            .slip-coupon-80mm {
+                width: 80mm !important;
+                page-break-inside: avoid;
+                break-inside: avoid;
+                border: 2px dashed #1e293b !important;
+                box-shadow: none !important;
+                color: #000 !important;
+                background: #fff !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- Top App Header -->
+    <header class="no-print sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-pink-100 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-500 via-purple-500 to-sky-400 flex items-center justify-center text-white shadow-md">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold bg-gradient-to-r from-pink-600 via-purple-600 to-sky-600 bg-clip-text text-transparent leading-tight">
+                        AEROKLAS 30th x Y2K VIBES
+                    </h1>
+                    <p class="text-[11px] sm:text-xs font-medium text-slate-500">
+                        ระบบลงทะเบียนงานเลี้ยงปีใหม่ 2027 (9 ม.ค. 2570)
+                    </p>
+                </div>
+            </div>
+            <div id="header-admin-badge" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 text-amber-300 text-xs font-bold">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> โหมดแอดมิน (ปลดล็อกแล้ว)
+            </div>
+        </div>
+
+        <!-- Navigation Tabs (Desktop Only) -->
+        <div class="hidden sm:flex max-w-7xl mx-auto px-4 sm:px-6 gap-2 overflow-x-auto pb-0">
+            <button onclick="switchTab('register')" id="tab-btn-register" class="tab-btn active flex items-center gap-2 px-4 py-2.5 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-pink-600 transition-all whitespace-nowrap cursor-pointer">
+                <i data-lucide="user-plus" class="w-4 h-4"></i> ลงทะเบียนพนักงาน
+            </button>
+            <button onclick="switchTab('qr')" id="tab-btn-qr" class="tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-pink-600 transition-all whitespace-nowrap cursor-pointer">
+                <i data-lucide="qr-code" class="w-4 h-4"></i> QR Code หน้างาน & พิมพ์ป้าย
+            </button>
+            <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-pink-600 transition-all whitespace-nowrap cursor-pointer">
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i> แดชบอร์ด & แอดมิน (สลิปคูปอง)
+                <span id="nav-count-badge" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-pink-100 text-pink-700">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main App Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
+
+        <!-- ==================== TAB 1: REGISTER ==================== -->
+        <section id="tab-register" class="no-print space-y-6">
+            <div class="max-w-xl mx-auto">
+                <!-- Banner Card -->
+                <div class="y2k-card rounded-3xl p-5 sm:p-6 mb-5 text-center relative overflow-hidden">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-100 text-pink-700 text-xs font-bold mb-2">
+                        <i data-lucide="party-popper" class="w-3.5 h-3.5"></i> NEW YEAR PARTY 2027
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">ลงทะเบียนเข้างานเลี้ยงปีใหม่</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                        กรอกรหัสพนักงานเพื่อคำนวณอายุงานและสิทธิ์รับคูปองจับรางวัลอัตโนมัติ
+                    </p>
+                </div>
+
+                <!-- Registration Form -->
+                <div class="y2k-card rounded-3xl p-5 sm:p-7">
+                    <form id="register-form" class="space-y-4">
+                        <!-- 1. Employee ID -->
+                        <div>
+                            <label for="emp-id" class="block text-sm font-bold text-slate-700 mb-1.5">
+                                1. รหัสพนักงาน <span class="text-pink-500">*</span>
+                            </label>
+                            <input type="text" id="emp-id" required placeholder="เช่น 3460G09, 3562A01, 1158E05"
+                                class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white/90 focus:outline-none focus:ring-2 focus:ring-pink-400 focus:border-pink-400 text-base font-bold uppercase tracking-wider transition-all">
+                            <p class="text-[11px] text-slate-500 mt-1">
+                                34=ระยอง | 35=บางนา | 11=EPG | ตามด้วยปี พ.ศ. 2 หลัก + เดือน A-L + ลำดับ
+                            </p>
+                        </div>
+
+                        <!-- 2. Department (Free text input, required with asterisk) -->
+                        <div>
+                            <label for="emp-dept" class="block text-sm font-bold text-slate-700 mb-1.5">
+                                2. ฝ่าย / แผนก <span class="text-pink-500">*</span>
+                            </label>
+                            <input type="text" id="emp-dept" required placeholder="พิมพ์ชื่อฝ่ายหรือแผนก (เช่น QMS, HR, ซีเกอร์, นิชานันท์)"
+                                class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white/90 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-sky-400 text-base transition-all">
+                        </div>
+
+                        <!-- 3. Full Name -->
+                        <div>
+                            <label for="emp-name" class="block text-sm font-bold text-slate-700 mb-1.5">
+                                3. ชื่อ - นามสกุล <span class="text-pink-500">*</span>
+                            </label>
+                            <input type="text" id="emp-name" required placeholder="กรอกชื่อ-นามสกุลของคุณ"
+                                class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white/90 focus:outline-none focus:ring-2 focus:ring-pink-400 focus:border-pink-400 text-base transition-all">
+                        </div>
+
+                        <!-- Live Calculation Preview -->
+                        <div id="calc-preview" class="hidden rounded-2xl p-4 bg-gradient-to-br from-slate-900 to-slate-800 text-white space-y-2 border border-slate-700">
+                            <div class="flex items-center justify-between text-xs text-slate-300">
+                                <span id="prev-company" class="font-bold text-sky-300">-</span>
+                                <span id="prev-start-date">-</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <div class="text-[11px] text-slate-400">อายุงาน (ณ 9 ม.ค. 2570)</div>
+                                    <div id="prev-tenure" class="text-xl font-extrabold text-amber-300">- ปี</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-[11px] text-slate-400">สิทธิ์คูปองจับรางวัล</div>
+                                    <div id="prev-coupon" class="text-sm font-extrabold px-3 py-1 rounded-full bg-pink-500/20 text-pink-300 border border-pink-400/30">-</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full y2k-btn-primary py-3.5 rounded-2xl font-extrabold text-base shadow-lg flex items-center justify-center gap-2 cursor-pointer mt-2">
+                            <i data-lucide="check-circle" class="w-5 h-5"></i> ยืนยันการลงทะเบียน
+                        </button>
+                    </form>
+                </div>
+
+                <!-- E-Ticket Result Modal / Card -->
+                <div id="eticket-card" class="hidden mt-6 y2k-card rounded-3xl p-6 border-2 border-pink-200 text-center space-y-4">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">
+                        <i data-lucide="badge-check" class="w-4 h-4"></i> ลงทะเบียนสำเร็จแล้ว!
+                    </div>
+                    <div>
+                        <div id="ticket-emp-id" class="text-2xl font-black text-slate-900 tracking-wider">-</div>
+                        <div id="ticket-emp-name" class="text-lg font-bold text-pink-600">-</div>
+                        <div id="ticket-emp-dept" class="text-sm text-slate-500">-</div>
+                    </div>
+                    <div class="flex justify-center">
+                        <div id="ticket-qr" class="p-3 bg-white rounded-2xl border border-slate-200 shadow-sm inline-block"></div>
+                    </div>
+                    <div id="ticket-coupon-badge" class="inline-block px-4 py-1.5 rounded-full text-sm font-extrabold bg-amber-100 text-amber-800 border border-amber-200">-</div>
+                    <p class="text-xs text-slate-400">กรุณาแคปหน้าจอนี้ไว้แสดงต่อเจ้าหน้าที่เพื่อรับคูปองหน้างาน</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: QR CODE POSTER ==================== -->
+        <section id="tab-qr" class="hidden space-y-6">
+            <div class="no-print max-w-2xl mx-auto y2k-card rounded-3xl p-6 text-center">
+                <h2 class="text-xl font-extrabold text-slate-800 mb-2">QR Code สำหรับสแกนลงทะเบียนหน้างาน</h2>
+                <p class="text-sm text-slate-500 mb-5">พนักงานที่ไม่สะดวกกรอกล่วงหน้า สามารถสแกนเพื่อเข้าหน้าลงทะเบียนได้ทันที</p>
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button onclick="printPoster()" class="y2k-btn-primary px-6 py-3 rounded-2xl font-bold text-sm flex items-center gap-2 cursor-pointer">
+                        <i data-lucide="printer" class="w-4 h-4"></i> พิมพ์ป้าย QR Code (A4)
+                    </button>
+                    <button onclick="copyRegLink()" class="px-5 py-3 rounded-2xl font-bold text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center gap-2 cursor-pointer transition">
+                        <i data-lucide="copy" class="w-4 h-4"></i> คัดลอกลิงก์
+                    </button>
+                </div>
+            </div>
+
+            <!-- Printable Poster Area -->
+            <div class="qr-poster-area max-w-md mx-auto bg-white rounded-3xl p-8 sm:p-10 shadow-xl border-4 border-pink-200 text-center space-y-5">
+                <div class="text-xs font-extrabold tracking-widest text-pink-500 uppercase">AEROKLAS 30th x Y2K VIBES</div>
+                <h3 class="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">สแกนเพื่อลงทะเบียน<br>งานเลี้ยงปีใหม่ 2027</h3>
+                <div class="flex justify-center py-2">
+                    <div id="poster-qr" class="p-4 bg-white rounded-2xl border-2 border-slate-900 inline-block shadow-md"></div>
+                </div>
+                <div class="text-sm font-bold text-slate-600">
+                    📅 วันเสาร์ที่ 9 มกราคม 2570
+                </div>
+                <div class="text-xs text-slate-400">
+                    เปิดกล้องมือถือสแกน QR Code เพื่อรับ E-Ticket และคูปองจับรางวัล
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: DASHBOARD & ADMIN ==================== -->
+        <section id="tab-dashboard" class="hidden space-y-6">
+
+            <!-- Admin Lock Screen -->
+            <div id="admin-lock-screen" class="no-print max-w-md mx-auto y2k-card rounded-3xl p-7 text-center space-y-5 mt-6">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-900 text-amber-300 flex items-center justify-center shadow-lg">
+                    <i data-lucide="lock" class="w-8 h-8"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-800">พื้นที่สำหรับเจ้าหน้าที่ (Admin)</h2>
+                    <p class="text-xs text-slate-500 mt-1">กรุณาใส่รหัสผ่านเพื่อเข้าถึงแดชบอร์ด, Export Excel และสั่งปริ้นสลิปคูปอง</p>
+                </div>
+                <form id="admin-login-form" class="space-y-3">
+                    <input type="password" id="admin-pin-input" placeholder="ใส่รหัสผ่าน (เริ่มต้น 1234)" maxlength="10"
+                        class="w-full px-4 py-3 text-center text-xl font-black tracking-widest rounded-2xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-pink-500">
+                    <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-amber-300 py-3 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer transition">
+                        <i data-lucide="unlock" class="w-4 h-4"></i> ปลดล็อกแดชบอร์ด
+                    </button>
+                </form>
+            </div>
+
+            <!-- Admin Dashboard Content (Dark Theme like reference) -->
+            <div id="admin-dashboard-content" class="hidden space-y-6">
+
+                <!-- Top Admin Bar -->
+                <div class="no-print bg-slate-900 text-white rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 border border-slate-700 shadow-lg">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-black">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div class="text-sm sm:text-base font-extrabold text-amber-300">NEW YEAR PARTY 2027 • โหมดแอดมิน</div>
+                            <div class="text-[11px] text-slate-400">จัดการรายชื่อ เช็คอิน Export Excel และพิมพ์สลิปคูปอง 80mm</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="openChangePinModal()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 cursor-pointer flex items-center gap-1.5">
+                            <i data-lucide="key-round" class="w-3.5 h-3.5"></i> เปลี่ยนรหัสผ่าน
+                        </button>
+                        <button onclick="lockAdmin()" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-xs font-bold text-rose-300 border border-rose-500/30 cursor-pointer flex items-center gap-1.5">
+                            <i data-lucide="log-out" class="w-3.5 h-3.5"></i> ออก
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Cards (5 cards matching reference) -->
+                <div class="no-print grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+                    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 text-white flex items-center justify-between">
+                        <div>
+                            <div class="text-xs text-slate-400">ลงทะเบียนทั้งหมด</div>
+                            <div id="stat-total" class="text-2xl font-black mt-1">0</div>
+                        </div>
+                        <i data-lucide="users" class="w-7 h-7 text-slate-500"></i>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 text-white flex items-center justify-between">
+                        <div>
+                            <div class="text-xs text-slate-400">สแกนเข้างานแล้ว</div>
+                            <div id="stat-checkedin" class="text-2xl font-black text-emerald-400 mt-1">0</div>
+                        </div>
+                        <i data-lucide="user-check" class="w-7 h-7 text-emerald-600"></i>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 text-white flex items-center justify-between">
+                        <div>
+                            <div class="text-xs text-slate-400">ยังไม่เข้างาน</div>
+                            <div id="stat-not-checkedin" class="text-2xl font-black text-slate-200 mt-1">0</div>
+                        </div>
+                        <i data-lucide="clock" class="w-7 h-7 text-slate-500"></i>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 text-white flex items-center justify-between">
+                        <div>
+                            <div class="text-xs text-slate-400">คูปองทั่วไปที่แจก</div>
+                            <div id="stat-coupon1" class="text-2xl font-black text-sky-400 mt-1">0</div>
+                        </div>
+                        <i data-lucide="ticket" class="w-7 h-7 text-sky-600"></i>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1 bg-slate-900 border border-slate-700 rounded-2xl p-4 text-white flex items-center justify-between">
+                        <div>
+                            <div class="text-xs text-slate-400">คูปองพิเศษ 5 ปี+</div>
+                            <div id="stat-coupon2" class="text-2xl font-black text-amber-400 mt-1">0</div>
+                        </div>
+                        <i data-lucide="star" class="w-7 h-7 text-amber-500"></i>
+                    </div>
+                </div>
+
+                <!-- Filter & Actions Toolbar -->
+                <div class="no-print bg-slate-900 border border-slate-700 rounded-2xl p-4 flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+                    <div class="flex flex-col sm:flex-row gap-2 flex-1">
+                        <div class="relative flex-1">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="search-input" placeholder="ค้นหารหัส, ชื่อ, แผนก..."
+                                class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        </div>
+                        <select id="filter-status" class="px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                            <option value="all">ทั้งหมด</option>
+                            <option value="checkedin">เข้างานแล้ว</option>
+                            <option value="pending">ยังไม่เข้างาน</option>
+                            <option value="5plus">สิทธิ์ 2 ใบ (5 ปี+)</option>
+                            <option value="1coupon">สิทธิ์ 1 ใบ (ทั่วไป)</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="exportToExcel()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer transition">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Export Excel
+                        </button>
+                        <button onclick="resetDemoData()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer transition">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i> รีเซ็ตข้อมูลตัวอย่าง
+                        </button>
+                        <button onclick="clearAllData()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer transition">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i> ล้างรายชื่อทั้งหมด
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Barcode / QR Scanner Check-in Box (For USB Scanner or Manual Entry) -->
+                <div class="no-print bg-gradient-to-r from-amber-500/15 via-slate-900 to-emerald-500/15 border border-amber-400/40 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center shrink-0">
+                            <i data-lucide="scan-line" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <div class="text-sm sm:text-base font-extrabold text-amber-300">ช่องสแกน QR / บาร์โค้ด เช็คอินหน้างาน</div>
+                            <div class="text-xs text-slate-300">ยิงสแกนจากมือถือที่พนักงานแคปไว้ (หรือพิมพ์รหัสแล้วกด Enter) เพื่อเช็คอิน & แสดงสลิป 80mm ทันที</div>
+                        </div>
+                    </div>
+                    <form id="scanner-checkin-form" class="flex gap-2 w-full md:w-auto md:min-w-[340px]">
+                        <input type="text" id="scanner-input" placeholder="คลิกที่นี่แล้วยิงสแกนรหัสพนักงาน..." autocomplete="off"
+                            class="flex-1 px-4 py-2.5 rounded-xl bg-slate-950 border border-amber-400/50 text-white font-extrabold uppercase tracking-wider text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm cursor-pointer whitespace-nowrap transition">
+                            เช็คอิน & สลิป
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Employee Table -->
+                <div class="no-print bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden shadow-lg">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-slate-200">
+                            <thead class="bg-slate-950/80 text-slate-400 text-xs uppercase border-b border-slate-700">
+                                <tr>
+                                    <th class="px-4 py-3.5">รหัสพนักงาน</th>
+                                    <th class="px-4 py-3.5">ชื่อ - นามสกุล</th>
+                                    <th class="px-4 py-3.5">แผนก / ฝ่าย</th>
+                                    <th class="px-4 py-3.5">อายุงาน</th>
+                                    <th class="px-4 py-3.5">สิทธิ์คูปอง</th>
+                                    <th class="px-4 py-3.5">สถานะ</th>
+                                    <th class="px-4 py-3.5 text-center">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employee-table-body" class="divide-y divide-slate-800">
+                                <!-- Filled by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 80mm Coupon Slip Preview & Print Section (Matching reference image) -->
+                <div class="bg-slate-900 border border-slate-700 rounded-3xl p-5 sm:p-6 space-y-5">
+                    <div class="no-print flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2 text-amber-300 font-extrabold text-base">
+                            <i data-lucide="printer" class="w-5 h-5"></i>
+                            ตัวอย่างสลิปคูปอง (80mm)
+                            <span id="slip-selected-label" class="text-xs font-normal text-slate-400 ml-1"></span>
+                        </div>
+                        <button onclick="printCouponSlips()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm flex items-center gap-2 cursor-pointer transition shadow">
+                            <i data-lucide="printer" class="w-4 h-4"></i> สั่งปริ้นคูปอง
+                        </button>
+                    </div>
+
+                    <div id="slip-coupon-container" class="slip-coupon-area flex flex-col items-center gap-4 py-4 px-2 rounded-2xl border border-dashed border-slate-700 bg-slate-950/50">
+                        <!-- Generated 80mm white thermal slips go here -->
+                    </div>
+                </div>
+
+            </div> <!-- end admin-dashboard-content -->
+        </section>
+
+    </main>
+
+    <!-- Bottom App Navigation Bar (Mobile App Style) -->
+    <nav class="no-print sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-slate-200 app-bottom-nav">
+        <div class="grid grid-cols-3 h-16 max-w-md mx-auto">
+            <button onclick="switchTab('register')" id="mobile-tab-register" class="app-nav-item active flex flex-col items-center justify-center gap-0.5 text-slate-500 transition-all cursor-pointer">
+                <div class="app-nav-icon-wrap p-1.5 rounded-2xl transition-all">
+                    <i data-lucide="user-plus" class="w-5 h-5"></i>
+                </div>
+                <span class="text-[11px] font-bold">ลงทะเบียน</span>
+            </button>
+            <button onclick="switchTab('qr')" id="mobile-tab-qr" class="app-nav-item flex flex-col items-center justify-center gap-0.5 text-slate-500 transition-all cursor-pointer">
+                <div class="app-nav-icon-wrap p-1.5 rounded-2xl transition-all">
+                    <i data-lucide="qr-code" class="w-5 h-5"></i>
+                </div>
+                <span class="text-[11px] font-bold">QR หน้างาน</span>
+            </button>
+            <button onclick="switchTab('dashboard')" id="mobile-tab-dashboard" class="app-nav-item relative flex flex-col items-center justify-center gap-0.5 text-slate-500 transition-all cursor-pointer">
+                <div class="app-nav-icon-wrap p-1.5 rounded-2xl transition-all relative">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span id="mobile-nav-count-badge" class="absolute -top-1 -right-2 px-1.5 py-0.5 text-[9px] font-black rounded-full bg-pink-500 text-white leading-none">0</span>
+                </div>
+                <span class="text-[11px] font-bold">แอดมิน</span>
+            </button>
+        </div>
+    </nav>
+    <!-- Bottom spacing spacer for mobile nav -->
+    <div class="no-print h-20 sm:hidden"></div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="no-print fixed top-20 left-1/2 -translate-x-1/2 z-[100] hidden px-5 py-3 rounded-2xl bg-slate-900 text-white text-sm font-bold shadow-2xl border border-slate-700 flex items-center gap-2">
+        <i data-lucide="info" class="w-4 h-4 text-amber-400"></i>
+        <span id="toast-msg"></span>
+    </div>
+
+    <!-- Edit Employee Modal -->
+    <div id="edit-modal" class="no-print fixed inset-0 z-[90] hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl p-6 w-full max-w-md text-white space-y-4">
+            <h3 class="text-lg font-extrabold text-amber-300">แก้ไขข้อมูลพนักงาน</h3>
+            <form id="edit-form" class="space-y-3">
+                <input type="hidden" id="edit-orig-id">
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1">รหัสพนักงาน</label>
+                    <input type="text" id="edit-id" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-bold uppercase">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1">ชื่อ - นามสกุล</label>
+                    <input type="text" id="edit-name" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1">แผนก / ฝ่าย</label>
+                    <input type="text" id="edit-dept" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeEditModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm cursor-pointer">ยกเลิก</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm cursor-pointer">บันทึก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Change Admin PIN Modal -->
+    <div id="pin-modal" class="no-print fixed inset-0 z-[90] hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl p-6 w-full max-w-sm text-white space-y-4">
+            <h3 class="text-lg font-extrabold text-amber-300">เปลี่ยนรหัสผ่านแอดมิน</h3>
+            <form id="pin-change-form" class="space-y-3">
+                <input type="password" id="new-pin-input" required placeholder="กรอกรหัสผ่านใหม่" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-center font-bold">
+                <div class="flex gap-2">
+                    <button type="button" onclick="document.getElementById('pin-modal').classList.add('hidden')" class="flex-1 py-2.5 rounded-xl bg-slate-800 font-bold text-sm cursor-pointer">ยกเลิก</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-sm cursor-pointer">ยืนยัน</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // --- State Management (In-Memory with Demo Seed Matching Reference) ---
+        let adminPin = '1234';
+        let isAdminUnlocked = false;
+        let selectedSlipEmpId = '3460G09';
+
+        const EVENT_DATE = new Date(2027, 0, 9); // 9 ม.ค. 2570
+
+        const MONTH_MAP = {
+            A: 0, B: 1, C: 2, D: 3, E: 4, F: 5,
+            G: 6, H: 7, I: 8, J: 9, K: 10, L: 11
+        };
+
+        const COMPANY_MAP = {
+            '34': 'ระยอง (34)',
+            '35': 'บางนา (35)',
+            '11': 'EPG (11)'
+        };
+
+        function getDemoEmployees() {
+            return [
+                {
+                    id: '3460G09',
+                    name: 'ปาริฉัตร',
+                    dept: 'QMS',
+                    company: 'ระยอง (34)',
+                    tenure: 9.4,
+                    coupons: 2,
+                    checkedIn: true,
+                    checkInTime: '09:28'
+                },
+                {
+                    id: '3458E01',
+                    name: 'จริญา',
+                    dept: 'HR',
+                    company: 'ระยอง (34)',
+                    tenure: 11.6,
+                    coupons: 2,
+                    checkedIn: false,
+                    checkInTime: ''
+                },
+                {
+                    id: '3467G03',
+                    name: 'Tony waii',
+                    dept: 'AAA',
+                    company: 'ระยอง (34)',
+                    tenure: 2.4,
+                    coupons: 1,
+                    checkedIn: true,
+                    checkInTime: '09:37'
+                }
+            ];
+        }
+
+        let employees = getDemoEmployees();
+
+        // --- Helper Functions ---
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2800);
+        }
+
+        function parseEmployee(empId, dept) {
+            const cleanId = (empId || '').trim().toUpperCase();
+            if (cleanId.length < 5) return null;
+
+            const compCode = cleanId.substring(0, 2);
+            const yearStr = cleanId.substring(2, 4);
+            const monthChar = cleanId.substring(4, 5);
+
+            const company = COMPANY_MAP[compCode] || `บริษัท (${compCode})`;
+            const yearBE = 2500 + parseInt(yearStr, 10);
+            const yearAD = yearBE - 543;
+            const monthIdx = MONTH_MAP[monthChar];
+
+            if (isNaN(yearAD) || monthIdx === undefined) return null;
+
+            const startDate = new Date(yearAD, monthIdx, 1);
+            let diffYears = (EVENT_DATE - startDate) / (1000 * 60 * 60 * 24 * 365.25);
+            diffYears = Math.max(0, Math.round(diffYears * 10) / 10);
+
+            const deptUpper = (dept || '').trim();
+            const isSub = deptUpper.includes('ซีเกอร์') || deptUpper.includes('นิชานันท์');
+
+            let coupons = 1;
+            if (!isSub && diffYears >= 5) {
+                coupons = 2;
+            }
+
+            return {
+                id: cleanId,
+                company,
+                startYearBE: yearBE,
+                monthNum: monthIdx + 1,
+                tenure: diffYears,
+                coupons,
+                isSub
+            };
+        }
+
+        // --- Tab Switching (Desktop + Mobile App Nav Sync) ---
+        function switchTab(tabName) {
+            ['register', 'qr', 'dashboard'].forEach(t => {
+                const sec = document.getElementById(`tab-${t}`);
+                const dBtn = document.getElementById(`tab-btn-${t}`);
+                const mBtn = document.getElementById(`mobile-tab-${t}`);
+                if (t === tabName) {
+                    sec.classList.remove('hidden');
+                    if (dBtn) dBtn.classList.add('active');
+                    if (mBtn) mBtn.classList.add('active');
+                } else {
+                    sec.classList.add('hidden');
+                    if (dBtn) dBtn.classList.remove('active');
+                    if (mBtn) mBtn.classList.remove('active');
+                }
+            });
+
+            if (tabName === 'qr') {
+                renderPosterQR();
+            }
+            if (tabName === 'dashboard') {
+                updateDashboard();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- Live Calculation on Register Form ---
+        function updateLiveCalc() {
+            const idVal = document.getElementById('emp-id').value;
+            const deptVal = document.getElementById('emp-dept').value;
+            const preview = document.getElementById('calc-preview');
+            const parsed = parseEmployee(idVal, deptVal);
+
+            if (!parsed) {
+                preview.classList.add('hidden');
+                return;
+            }
+
+            preview.classList.remove('hidden');
+            document.getElementById('prev-company').textContent = parsed.company;
+            document.getElementById('prev-start-date').textContent = `เริ่มงาน: เดือน ${parsed.monthNum}/${parsed.startYearBE}`;
+            document.getElementById('prev-tenure').textContent = `${parsed.tenure.toFixed(1)} ปี`;
+            document.getElementById('prev-coupon').textContent = parsed.coupons === 2
+                ? '2 ใบ (ทั่วไป + พิเศษ 5 ปี+)'
+                : (parsed.isSub ? '1 ใบ (ทั่วไป - ซับ)' : '1 ใบ (ทั่วไป)');
+        }
+
+        document.getElementById('emp-id').addEventListener('input', updateLiveCalc);
+        document.getElementById('emp-dept').addEventListener('input', updateLiveCalc);
+
+        // --- Submit Registration ---
+        document.getElementById('register-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const empId = document.getElementById('emp-id').value.trim().toUpperCase();
+            const dept = document.getElementById('emp-dept').value.trim() || '-';
+            const name = document.getElementById('emp-name').value.trim();
+
+            const parsed = parseEmployee(empId, dept);
+            if (!parsed) {
+                showToast('รูปแบบรหัสพนักงานไม่ถูกต้อง เช่น 3460G09');
+                return;
+            }
+
+            const existing = employees.find(emp => emp.id === empId);
+            if (existing) {
+                showToast(`รหัสพนักงาน ${empId} ลงทะเบียนไปแล้ว!`);
+                showETicket(existing);
+                return;
+            }
+
+            const newEmp = {
+                id: parsed.id,
+                name,
+                dept,
+                company: parsed.company,
+                tenure: parsed.tenure,
+                coupons: parsed.coupons,
+                checkedIn: false,
+                checkInTime: ''
+            };
+
+            employees.unshift(newEmp);
+            selectedSlipEmpId = newEmp.id;
+            updateNavBadges();
+            showETicket(newEmp);
+            if (window.cloudSaveEmployee) {
+                window.cloudSaveEmployee(newEmp).catch(err => console.error('Save error:', err));
+            }
+            showToast('ลงทะเบียนสำเร็จเรียบร้อย!');
+            this.reset();
+            document.getElementById('calc-preview').classList.add('hidden');
+        });
+
+        // --- Barcode / QR Scanner Check-in Handler ---
+        document.getElementById('scanner-checkin-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const inputEl = document.getElementById('scanner-input');
+            const scannedId = inputEl.value.trim().toUpperCase();
+            if (!scannedId) return;
+
+            const emp = employees.find(x => x.id === scannedId);
+            if (!emp) {
+                showToast(`ไม่พบรหัสพนักงาน ${scannedId} ในระบบ`);
+                inputEl.select();
+                return;
+            }
+
+            if (!emp.checkedIn) {
+                const now = new Date();
+                emp.checkedIn = true;
+                emp.checkInTime = now.toTimeString().slice(0, 5);
+                if (window.cloudSaveEmployee) {
+                    window.cloudSaveEmployee(emp).catch(err => console.error('Scan sync error:', err));
+                }
+                showToast(`เช็คอินสำเร็จ: ${emp.id} (${emp.name})`);
+            } else {
+                showToast(`${emp.id} (${emp.name}) เช็คอินแล้วเมื่อ ${emp.checkInTime}`);
+            }
+
+            selectedSlipEmpId = emp.id;
+            updateDashboard();
+            document.getElementById('slip-coupon-container').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            inputEl.value = '';
+            inputEl.focus();
+        });
+
+        function showETicket(emp) {
+            const card = document.getElementById('eticket-card');
+            card.classList.remove('hidden');
+            document.getElementById('ticket-emp-id').textContent = emp.id;
+            document.getElementById('ticket-emp-name').textContent = emp.name;
+            document.getElementById('ticket-emp-dept').textContent = `${emp.dept} • ${emp.company} (อายุงาน ${emp.tenure.toFixed(1)} ปี)`;
+            document.getElementById('ticket-coupon-badge').textContent = emp.coupons === 2
+                ? '🎫 ได้รับคูปอง 2 ใบ (ทั่วไป + พิเศษ 5 ปี+)'
+                : '🎫 ได้รับคูปอง 1 ใบ (ทั่วไป)';
+
+            const qrEl = document.getElementById('ticket-qr');
+            qrEl.innerHTML = '';
+            new QRCode(qrEl, {
+                text: emp.id,
+                width: 140,
+                height: 140
+            });
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // --- QR Poster Functions ---
+        function renderPosterQR() {
+            const qrEl = document.getElementById('poster-qr');
+            qrEl.innerHTML = '';
+            new QRCode(qrEl, {
+                text: window.location.href,
+                width: 220,
+                height: 220
+            });
+        }
+
+        function printPoster() {
+            document.body.classList.add('print-poster-mode');
+            document.body.classList.remove('print-coupon-mode');
+            window.print();
+        }
+
+        function copyRegLink() {
+            const dummy = document.createElement('input');
+            document.body.appendChild(dummy);
+            dummy.value = window.location.href;
+            dummy.select();
+            document.execCommand('copy');
+            document.body.removeChild(dummy);
+            showToast('คัดลอกลิงก์ลงทะเบียนเรียบร้อย!');
+        }
+
+        // --- Admin Auth ---
+        document.getElementById('admin-login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const pin = document.getElementById('admin-pin-input').value.trim();
+            if (pin === adminPin) {
+                isAdminUnlocked = true;
+                document.getElementById('admin-lock-screen').classList.add('hidden');
+                document.getElementById('admin-dashboard-content').classList.remove('hidden');
+                document.getElementById('header-admin-badge').classList.remove('hidden');
+                document.getElementById('admin-pin-input').value = '';
+                updateDashboard();
+                showToast('เข้าสู่โหมดแอดมินสำเร็จ');
+            } else {
+                showToast('รหัสผ่านไม่ถูกต้อง (เริ่มต้น 1234)');
+            }
+        });
+
+        function lockAdmin() {
+            isAdminUnlocked = false;
+            document.getElementById('admin-lock-screen').classList.remove('hidden');
+            document.getElementById('admin-dashboard-content').classList.add('hidden');
+            document.getElementById('header-admin-badge').classList.add('hidden');
+        }
+
+        function openChangePinModal() {
+            document.getElementById('pin-modal').classList.remove('hidden');
+        }
+
+        document.getElementById('pin-change-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const newPin = document.getElementById('new-pin-input').value.trim();
+            if (newPin.length >= 4) {
+                adminPin = newPin;
+                document.getElementById('pin-modal').classList.add('hidden');
+                document.getElementById('new-pin-input').value = '';
+                showToast('เปลี่ยนรหัสผ่านแอดมินเรียบร้อย');
+            }
+        });
+
+        // --- Dashboard Rendering ---
+        function updateNavBadges() {
+            const total = employees.length;
+            const dBadge = document.getElementById('nav-count-badge');
+            const mBadge = document.getElementById('mobile-nav-count-badge');
+            if (dBadge) dBadge.textContent = total;
+            if (mBadge) mBadge.textContent = total;
+        }
+
+        function updateDashboard() {
+            updateNavBadges();
+            const total = employees.length;
+            const checkedIn = employees.filter(e => e.checkedIn).length;
+            const notCheckedIn = total - checkedIn;
+            const coupon1Count = employees.filter(e => e.coupons === 1).length;
+            const coupon2Count = employees.filter(e => e.coupons === 2).length;
+
+            document.getElementById('stat-total').textContent = total.toLocaleString();
+            document.getElementById('stat-checkedin').textContent = checkedIn.toLocaleString();
+            document.getElementById('stat-not-checkedin').textContent = notCheckedIn.toLocaleString();
+            document.getElementById('stat-coupon1').textContent = coupon1Count.toLocaleString();
+            document.getElementById('stat-coupon2').textContent = coupon2Count.toLocaleString();
+
+            renderTable();
+            renderCouponSlips();
+        }
+
+        function renderTable() {
+            const q = document.getElementById('search-input').value.trim().toLowerCase();
+            const statusFilter = document.getElementById('filter-status').value;
+            const tbody = document.getElementById('employee-table-body');
+            tbody.innerHTML = '';
+
+            const filtered = employees.filter(emp => {
+                const matchText = emp.id.toLowerCase().includes(q) ||
+                                  emp.name.toLowerCase().includes(q) ||
+                                  emp.dept.toLowerCase().includes(q);
+                if (!matchText) return false;
+                if (statusFilter === 'checkedin') return emp.checkedIn;
+                if (statusFilter === 'pending') return !emp.checkedIn;
+                if (statusFilter === '5plus') return emp.coupons === 2;
+                if (statusFilter === '1coupon') return emp.coupons === 1;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-slate-500">ไม่พบข้อมูลพนักงาน</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(emp => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-800/60 transition';
+                tr.innerHTML = `
+                    <td class="px-4 py-3 font-extrabold text-amber-300 cursor-pointer" onclick="selectSlip('${emp.id}')">${emp.id}</td>
+                    <td class="px-4 py-3 font-bold text-white cursor-pointer" onclick="selectSlip('${emp.id}')">${emp.name}</td>
+                    <td class="px-4 py-3 text-slate-300">${emp.dept}</td>
+                    <td class="px-4 py-3 text-slate-300">${emp.tenure.toFixed(1)} ปี</td>
+                    <td class="px-4 py-3">
+                        ${emp.coupons === 2
+                            ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">2 ใบ (5ปี+)</span>`
+                            : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">1 ใบ</span>`}
+                    </td>
+                    <td class="px-4 py-3">
+                        <button onclick="toggleCheckIn('${emp.id}')" class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition ${
+                            emp.checkedIn
+                                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                                : 'bg-slate-800 text-slate-400 border border-slate-700 hover:text-white'
+                        }">
+                            ${emp.checkedIn ? `เข้างาน (${emp.checkInTime})` : 'ยังไม่เข้างาน'}
+                        </button>
+                    </td>
+                    <td class="px-4 py-3">
+                        <div class="flex items-center justify-center gap-1.5">
+                            <button onclick="selectSlip('${emp.id}')" title="ดูสลิปคูปอง" class="p-1.5 rounded-lg bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 cursor-pointer">
+                                <i data-lucide="printer" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="openEditModal('${emp.id}')" title="แก้ไข" class="p-1.5 rounded-lg bg-slate-700 text-slate-200 hover:bg-slate-600 cursor-pointer">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="deleteEmployee('${emp.id}')" title="ลบ" class="p-1.5 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 cursor-pointer">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            lucide.createIcons();
+        }
+
+        document.getElementById('search-input').addEventListener('input', renderTable);
+        document.getElementById('filter-status').addEventListener('change', renderTable);
+
+        function toggleCheckIn(id) {
+            const emp = employees.find(e => e.id === id);
+            if (!emp) return;
+            emp.checkedIn = !emp.checkedIn;
+            if (emp.checkedIn) {
+                const now = new Date();
+                emp.checkInTime = now.toTimeString().slice(0, 5);
+            } else {
+                emp.checkInTime = '';
+            }
+            updateDashboard();
+        }
+
+        function selectSlip(id) {
+            selectedSlipEmpId = id;
+            renderCouponSlips();
+            document.getElementById('slip-coupon-container').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // --- 80mm Coupon Slip Renderer (Matching Attached Image) ---
+        function renderCouponSlips() {
+            const container = document.getElementById('slip-coupon-container');
+            const label = document.getElementById('slip-selected-label');
+            const emp = employees.find(e => e.id === selectedSlipEmpId) || employees[0];
+
+            if (!emp) {
+                container.innerHTML = `<div class="text-slate-400 text-sm py-6">ไม่มีข้อมูลสำหรับพิมพ์สลิป</div>`;
+                label.textContent = '';
+                return;
+            }
+
+            label.textContent = `(กำลังแสดง: ${emp.id} - ${emp.name})`;
+
+            let html = `
+                <div class="slip-coupon-80mm w-full max-w-[300px] bg-white text-slate-950 rounded-xl p-5 border-2 border-dashed border-slate-500 text-center shadow-md">
+                    <div class="text-[11px] font-extrabold tracking-widest uppercase">NEW YEAR PARTY 2027</div>
+                    <div class="text-lg font-black mt-0.5 mb-2">คูปองจับรางวัล (ทั่วไป)</div>
+                    <div class="border-t border-dashed border-slate-800 my-2"></div>
+                    <div class="text-2xl font-black tracking-wider mt-2">${emp.id}</div>
+                    <div class="text-base font-extrabold mt-0.5">${emp.name}</div>
+                    <div class="text-xs font-medium text-slate-700">${emp.dept}</div>
+                    <div class="text-[10px] text-slate-600 mt-3">กรุณานำคูปองนี้ไปหย่อนกล่องจับรางวัล</div>
+                </div>
+            `;
+
+            if (emp.coupons === 2) {
+                html += `
+                    <div class="slip-coupon-80mm w-full max-w-[300px] bg-white text-slate-950 rounded-xl p-5 border-2 border-dashed border-slate-500 text-center shadow-md">
+                        <div class="text-[11px] font-extrabold tracking-widest uppercase">NEW YEAR PARTY 2027</div>
+                        <div class="text-lg font-black mt-0.5 mb-2">พิเศษ: อายุงาน 5 ปีขึ้นไป</div>
+                        <div class="border-t border-dashed border-slate-800 my-2"></div>
+                        <div class="text-2xl font-black tracking-wider mt-2">${emp.id}</div>
+                        <div class="text-base font-extrabold mt-0.5">${emp.name}</div>
+                        <div class="text-xs font-medium text-slate-700">${emp.dept} (อายุงาน ${emp.tenure.toFixed(1)} ปี)</div>
+                        <div class="text-[10px] text-slate-600 mt-3">กรุณานำคูปองนี้ไปหย่อนกล่องจับรางวัลพิเศษ</div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        function printCouponSlips() {
+            document.body.classList.add('print-coupon-mode');
+            document.body.classList.remove('print-poster-mode');
+            window.print();
+        }
+
+        // --- Edit / Delete / Reset / Export ---
+        function openEditModal(id) {
+            const emp = employees.find(e => e.id === id);
+            if (!emp) return;
+            document.getElementById('edit-orig-id').value = emp.id;
+            document.getElementById('edit-id').value = emp.id;
+            document.getElementById('edit-name').value = emp.name;
+            document.getElementById('edit-dept').value = emp.dept;
+            document.getElementById('edit-modal').classList.remove('hidden');
+        }
+
+        function closeEditModal() {
+            document.getElementById('edit-modal').classList.add('hidden');
+        }
+
+        document.getElementById('edit-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const origId = document.getElementById('edit-orig-id').value;
+            const newId = document.getElementById('edit-id').value.trim().toUpperCase();
+            const newName = document.getElementById('edit-name').value.trim();
+            const newDept = document.getElementById('edit-dept').value.trim() || '-';
+
+            const emp = employees.find(x => x.id === origId);
+            if (emp) {
+                const parsed = parseEmployee(newId, newDept);
+                emp.id = newId;
+                emp.name = newName;
+                emp.dept = newDept;
+                if (parsed) {
+                    emp.company = parsed.company;
+                    emp.tenure = parsed.tenure;
+                    emp.coupons = parsed.coupons;
+                }
+                if (selectedSlipEmpId === origId) selectedSlipEmpId = newId;
+                updateDashboard();
+                closeEditModal();
+                showToast('อัปเดตข้อมูลเรียบร้อย');
+            }
+        });
+
+        function deleteEmployee(id) {
+            employees = employees.filter(e => e.id !== id);
+            if (selectedSlipEmpId === id) {
+                selectedSlipEmpId = employees[0]?.id || '';
+            }
+            updateDashboard();
+            showToast(`ลบรายการ ${id} แล้ว`);
+        }
+
+        function resetDemoData() {
+            employees = getDemoEmployees();
+            selectedSlipEmpId = '3460G09';
+            updateDashboard();
+            showToast('รีเซ็ตข้อมูลตัวอย่างเรียบร้อย');
+        }
+
+        function clearAllData() {
+            employees = [];
+            selectedSlipEmpId = '';
+            updateDashboard();
+            showToast('ล้างรายชื่อทั้งหมดแล้ว');
+        }
+
+        function exportToExcel() {
+            if (employees.length === 0) {
+                showToast('ไม่มีข้อมูลสำหรับ Export');
+                return;
+            }
+            const data = employees.map(e => ({
+                'รหัสพนักงาน': e.id,
+                'ชื่อ-นามสกุล': e.name,
+                'แผนก/ฝ่าย': e.dept,
+                'บริษัท': e.company,
+                'อายุงาน (ปี)': e.tenure,
+                'สิทธิ์คูปอง (ใบ)': e.coupons,
+                'สถานะ': e.checkedIn ? `เข้างาน (${e.checkInTime})` : 'ยังไม่เข้างาน'
+            }));
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'รายชื่อลงทะเบียน');
+            XLSX.writeFile(wb, 'NewYearParty2027_Registrations.xlsx');
+            showToast('ดาวน์โหลดไฟล์ Excel เรียบร้อย');
+        }
+
+        // --- Init ---
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            updateNavBadges();
+        });
+    </script>
+
+    <!-- Realtime Online Database (Cloud Sync) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'aeroklas-ny2027';
+        const defaultFirebaseConfig = {
+            apiKey: "AIzaSyADrne7Z--7C8XYWvte_SnOIIEPRBpKhWk",
+            authDomain: "aeroklas-happy-new-year-2027.firebaseapp.com",
+            projectId: "aeroklas-happy-new-year-2027",
+            storageBucket: "aeroklas-happy-new-year-2027.firebasestorage.app",
+            messagingSenderId: "995806263392",
+            appId: "1:995806263392:web:9c4a99108263c3313c6b05",
+            measurementId: "G-HS2C03G6CJ"
+        };
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : defaultFirebaseConfig;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let empColRef = null;
+
+        async function initCloudSync() {
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                if (!currentUser) return;
+
+                // Strictly follow RULE 1: Public data path
+                empColRef = collection(db, 'artifacts', appId, 'public', 'data', 'registrations');
+
+                // Realtime listener (RULE 2: simple collection query without orderBy/where)
+                onSnapshot(empColRef, (snapshot) => {
+                    const list = [];
+                    snapshot.forEach((docSnap) => {
+                        list.push({ ...docSnap.data(), id: docSnap.id });
+                    });
+                    // Sort newest or by ID in JS memory
+                    list.sort((a, b) => (a.id || '').localeCompare(b.id || ''));
+                    if (list.length > 0) {
+                        employees = list;
+                        if (!selectedSlipEmpId && employees[0]) {
+                            selectedSlipEmpId = employees[0].id;
+                        }
+                    } else {
+                        employees = [];
+                    }
+                    if (typeof updateDashboard === 'function') {
+                        updateDashboard();
+                    }
+                    if (typeof updateNavBadges === 'function') {
+                        updateNavBadges();
+                    }
+                }, (err) => {
+                    console.error('Realtime sync error:', err);
+                });
+
+                // Expose Cloud helpers to global scope for existing handlers
+                window.cloudSaveEmployee = async (emp) => {
+                    if (!currentUser || !empColRef) return;
+                    await setDoc(doc(empColRef, emp.id), emp);
+                };
+
+                window.cloudDeleteEmployee = async (id) => {
+                    if (!currentUser || !empColRef) return;
+                    await deleteDoc(doc(empColRef, id));
+                };
+
+                // Wrap toggleCheckIn to sync check-in status online
+                const _origToggleCheckIn = window.toggleCheckIn;
+                window.toggleCheckIn = async function(id) {
+                    if (typeof _origToggleCheckIn === 'function') _origToggleCheckIn(id);
+                    const emp = employees.find(e => e.id === id);
+                    if (emp && window.cloudSaveEmployee) {
+                        try {
+                            await window.cloudSaveEmployee(emp);
+                        } catch (e) {
+                            console.error('Check-in sync error:', e);
+                        }
+                    }
+                };
+
+                // Wrap deleteEmployee to delete from Cloud
+                const _origDeleteEmployee = window.deleteEmployee;
+                window.deleteEmployee = async function(id) {
+                    if (typeof _origDeleteEmployee === 'function') _origDeleteEmployee(id);
+                    if (window.cloudDeleteEmployee) {
+                        try {
+                            await window.cloudDeleteEmployee(id);
+                        } catch (e) {
+                            console.error('Delete sync error:', e);
+                        }
+                    }
+                };
+
+                // Wrap edit-form submit to sync edits online
+                const editForm = document.getElementById('edit-form');
+                if (editForm) {
+                    editForm.addEventListener('submit', () => {
+                        const newId = document.getElementById('edit-id').value.trim().toUpperCase();
+                        const origId = document.getElementById('edit-orig-id').value;
+                        setTimeout(async () => {
+                            const emp = employees.find(e => e.id === newId);
+                            if (origId && origId !== newId && window.cloudDeleteEmployee) {
+                                try { await window.cloudDeleteEmployee(origId); } catch (e) {}
+                            }
+                            if (emp && window.cloudSaveEmployee) {
+                                try { await window.cloudSaveEmployee(emp); } catch (e) {}
+                            }
+                        }, 100);
+                    });
+                }
+
+                // Wrap resetDemoData to seed demo employees into Cloud
+                const _origResetDemoData = window.resetDemoData;
+                window.resetDemoData = async function() {
+                    if (typeof _origResetDemoData === 'function') _origResetDemoData();
+                    if (window.cloudSaveEmployee) {
+                        for (const emp of employees) {
+                            try { await window.cloudSaveEmployee(emp); } catch (e) {}
+                        }
+                    }
+                };
+
+                // Wrap clearAllData to clear Cloud collection
+                const _origClearAllData = window.clearAllData;
+                window.clearAllData = async function() {
+                    const ids = employees.map(e => e.id);
+                    if (typeof _origClearAllData === 'function') _origClearAllData();
+                    if (window.cloudDeleteEmployee) {
+                        for (const id of ids) {
+                            try { await window.cloudDeleteEmployee(id); } catch (e) {}
+                        }
+                    }
+                };
+
+            } catch (error) {
+                console.error('Cloud init failed:', error);
+            }
+        }
+
+        window.addEventListener('load', initCloudSync);
+    </script>
+</body>
+</html>
