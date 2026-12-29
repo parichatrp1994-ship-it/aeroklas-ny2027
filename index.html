@@ -296,6 +296,9 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
+                        <span id="cloud-status-badge" class="px-3 py-2 rounded-xl bg-slate-800 text-xs font-bold text-amber-300 border border-slate-700 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> กำลังเชื่อมต่อ...
+                        </span>
                         <button onclick="openChangePinModal()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 cursor-pointer flex items-center gap-1.5">
                             <i data-lucide="key-round" class="w-3.5 h-3.5"></i> เปลี่ยนรหัสผ่าน
                         </button>
@@ -1139,27 +1142,43 @@
         let currentUser = null;
         let empColRef = null;
 
+        function setCloudStatus(ok, text) {
+            const el = document.getElementById('cloud-status-badge');
+            if (!el) return;
+            if (ok) {
+                el.className = 'px-3 py-2 rounded-xl bg-emerald-500/20 text-xs font-bold text-emerald-300 border border-emerald-500/40 flex items-center gap-1.5';
+                el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> ${text}`;
+            } else {
+                el.className = 'px-3 py-2 rounded-xl bg-rose-500/20 text-xs font-bold text-rose-300 border border-rose-500/40 flex items-center gap-1.5';
+                el.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span> ${text}`;
+            }
+        }
+
         async function initCloudSync() {
             try {
                 const app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
                 db = getFirestore(app);
 
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    currentUser = cred.user;
-                } else {
-                    const cred = await signInAnonymously(auth);
-                    currentUser = cred.user;
+                // พยายามล็อกอิน Anonymous แต่ถ้าไม่สำเร็จจะไม่บล็อกการเชื่อมต่อ Firestore
+                try {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                        currentUser = cred.user;
+                    } else {
+                        const cred = await signInAnonymously(auth);
+                        currentUser = cred.user;
+                    }
+                } catch (authErr) {
+                    console.warn('Auth skipped (will still try Firestore):', authErr.code || authErr.message);
                 }
-
-                if (!currentUser) return;
 
                 // Strictly follow RULE 1: Public data path
                 empColRef = collection(db, 'artifacts', appId, 'public', 'data', 'registrations');
 
                 // Realtime listener (RULE 2: simple collection query without orderBy/where)
                 onSnapshot(empColRef, (snapshot) => {
+                    setCloudStatus(true, 'ออนไลน์ (เรียลไทม์)');
                     const list = [];
                     snapshot.forEach((docSnap) => {
                         list.push({ ...docSnap.data(), id: docSnap.id });
@@ -1181,16 +1200,17 @@
                     }
                 }, (err) => {
                     console.error('Realtime sync error:', err);
+                    setCloudStatus(false, `ซิงค์ไม่ได้: ${err.code || 'Error'}`);
                 });
 
                 // Expose Cloud helpers to global scope for existing handlers
                 window.cloudSaveEmployee = async (emp) => {
-                    if (!currentUser || !empColRef) return;
+                    if (!empColRef) return;
                     await setDoc(doc(empColRef, emp.id), emp);
                 };
 
                 window.cloudDeleteEmployee = async (id) => {
-                    if (!currentUser || !empColRef) return;
+                    if (!empColRef) return;
                     await deleteDoc(doc(empColRef, id));
                 };
 
@@ -1264,6 +1284,7 @@
 
             } catch (error) {
                 console.error('Cloud init failed:', error);
+                setCloudStatus(false, `เชื่อมต่อไม่ได้: ${error.code || 'Error'}`);
             }
         }
 
